@@ -2,6 +2,11 @@
 
 <p align="center"><b><i>An early Unix shell implementation in C, built for the 42 curriculum.</i></b></p>
 
+<p align="center"><img src="docs/assets/minishell-session.png" alt="Real minishell PTY session with quoted input, env and cd" width="760"></p>
+
+*Actual interactive session after the environment and prompt fixes in [PR #1](https://github.com/riceset/minishell/pull/1). The main branch still contains the historical implementation.*
+
+
 > [!NOTE]
 > This repository is an incomplete historical implementation, not a Bash-compatible production shell. The interactive loop in `sources/main.c` is commented out. The environment preparation routine also has a lifetime bug: it stores pointers from a split string, then frees the split array and its strings.
 
@@ -81,6 +86,12 @@ Search directories:
 /usr/bin/
 /bin/
 ```
+
+## Fix verification (open PR)
+
+![Actual regression test output](docs/assets/minishell-tests.png)
+
+[View the fixes and regression tests](https://github.com/riceset/minishell/pull/1).
 
 ## Source layout
 
