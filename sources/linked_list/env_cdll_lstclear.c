@@ -12,18 +12,27 @@
 
 #include "cdll.h"
 
+static void	free_node(t_env *node)
+{
+	free(node->key);
+	free(node->value);
+	free(node);
+}
+
 void	env_cdll_lstclear(t_env **head)
 {
-	t_env *to_free;
-	t_env *trav;
+	t_env	*node;
+	t_env	*next;
 
-	to_free = *head;
-
-	while (!to_free->is_sentinel)
+	if (!head || !*head)
+		return ;
+	node = *head;
+	while (!node->is_sentinel)
 	{
-		trav = to_free->next;
-		free(to_free);
-		to_free = trav;
+		next = node->next;
+		free_node(node);
+		node = next;
 	}
-	free(to_free);
+	free_node(node);
+	*head = NULL;
 }

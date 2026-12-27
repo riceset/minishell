@@ -14,10 +14,6 @@
 
 void	free_paths(void)
 {
-	int	i;
-
-	i = -1;
-	while (g_var.paths[++i])
-		free(g_var.paths[i]);
-	free(g_var.paths);
+	ft_matrixfree(g_var.paths);
+	g_var.paths = NULL;
 }

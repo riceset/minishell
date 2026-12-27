@@ -12,19 +12,42 @@
 
 #include "minishell.h"
 
-void prepare_env_lst(char **envp)
+static int	append_entry(const char *entry)
 {
-	int i;
-	char **tmp;
+	const char	*equal;
+	char		*key;
+	t_env		*node;
 
-	i = 0;
-	g_var.env_lst = env_cdll_lstinit();
-	while (envp[i])
-	{
-		tmp = ft_split(envp[i], '=');
-		env_cdll_lstadd_back(&g_var.env_lst, env_cdll_lstnew(tmp[0], tmp[1]));		
-		ft_matrixfree(tmp);
-		i++;
-	}
+	equal = ft_strchr(entry, '=');
+	if (!equal || equal == entry)
+		return (0);
+	key = ft_substr(entry, 0, equal - entry);
+	if (!key)
+		return (1);
+	node = env_cdll_lstnew(key, equal + 1);
+	free(key);
+	if (!node)
+		return (1);
+	env_cdll_lstadd_back(&g_var.env_lst, node);
+	return (0);
 }
 
+int	prepare_env_lst(char **envp)
+{
+	int	i;
+
+	free_env_lst();
+	g_var.env_lst = env_cdll_lstinit();
+	if (!g_var.env_lst)
+		return (1);
+	i = 0;
+	while (envp && envp[i])
+	{
+		if (append_entry(envp[i++]))
+		{
+			free_env_lst();
+			return (1);
+		}
+	}
+	return (0);
+}

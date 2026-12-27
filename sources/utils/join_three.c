@@ -12,13 +12,15 @@
 
 #include "minishell.h"
 
-char	*join_three(char *s1, char *s2, char *s3)
+char	*join_three(const char *s1, const char *s2, const char *s3)
 {
 	char	*tmp;
-	char	*tmp2;
+	char	*result;
 
 	tmp = ft_strjoin(s1, s2);
-	tmp2 = ft_strjoin(tmp, s3);
+	if (!tmp)
+		return (NULL);
+	result = ft_strjoin(tmp, s3);
 	free(tmp);
-	return (tmp2);
+	return (result);
 }

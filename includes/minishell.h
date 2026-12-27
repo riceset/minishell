@@ -15,10 +15,10 @@
 
 # include "cdll.h"
 # include "libft.h"
+# include <stdio.h>
 # include <readline/history.h>
 # include <readline/readline.h>
 # include <signal.h>
-# include <stdio.h>
 # include <stdlib.h>
 # include <sys/wait.h>
 # include <unistd.h>
@@ -34,14 +34,19 @@ typedef struct s_var
 
 extern t_var	g_var;
 
-void			prepare_env_lst(char **envp);
+int				prepare_env_lst(char **envp);
 void			free_env_lst(void);
 void			print_env_lst(void);
-void			get_paths(void);
+int				get_paths(void);
 void			free_paths(void);
 void			print_paths(void);
 void			read_line(void);
-char			*join_three(char *s1, char *s2, char *s3);
-void			recreate_envp(void);
+char			*join_three(const char *s1, const char *s2, const char *s3);
+int				recreate_envp(void);
+void			free_envp(void);
+const char		*get_env_value(const char *key);
+int				set_env_value(const char *key, const char *value);
+char			**parse_words(const char *line);
+int				run_command(char **args, int *should_exit, int last_status);
 
 #endif

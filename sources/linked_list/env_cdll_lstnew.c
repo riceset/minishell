@@ -12,17 +12,24 @@
 
 #include "cdll.h"
 
-t_env	*env_cdll_lstnew(char *key, char *value)
+t_env	*env_cdll_lstnew(const char *key, const char *value)
 {
 	t_env	*new;
 
+	if (!key || !value)
+		return (NULL);
 	new = ft_calloc(1, sizeof(t_env));
 	if (!new)
 		return (NULL);
-	new->key = key;
-	new->value = value;
+	new->key = ft_strdup(key);
+	new->value = ft_strdup(value);
+	if (!new->key || !new->value)
+	{
+		free(new->key);
+		free(new->value);
+		free(new);
+		return (NULL);
+	}
 	new->is_sentinel = FALSE;
-	new->next = NULL;
-	new->prev = NULL;
 	return (new);
 }

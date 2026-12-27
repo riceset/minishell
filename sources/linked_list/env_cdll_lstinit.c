@@ -17,6 +17,8 @@ t_env	*env_cdll_lstinit(void)
 	t_env	*sentinel;
 
 	sentinel = env_cdll_lstnew("", "");
+	if (!sentinel)
+		return (NULL);
 	sentinel->is_sentinel = TRUE;
 	sentinel->next = sentinel;
 	sentinel->prev = sentinel;
