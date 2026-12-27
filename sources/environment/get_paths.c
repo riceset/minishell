@@ -12,27 +12,60 @@
 
 #include "minishell.h"
 
-static void	append_slash_to_paths(char **paths)
+static size_t	path_count(const char *path)
 {
-	int	i;
+	size_t	count;
 
-	i = -1;
-	while (paths[++i])
-		paths[i] = ft_strjoin(paths[i], "/");
+	if (!path)
+		return (0);
+	count = 1;
+	while (*path)
+		if (*path++ == ':')
+			count++;
+	return (count);
 }
 
-void	get_paths()
+static char	*path_component(const char *start, size_t len)
 {
-	t_env	*env_lst;
-	char	*path;
+	char	*component;
+	char	*result;
 
-	env_lst = g_var.env_lst;
-	while (!env_lst->is_sentinel)
+	if (len == 0)
+		return (ft_strdup("./"));
+	component = ft_substr(start, 0, len);
+	if (!component || component[len - 1] == '/')
+		return (component);
+	result = ft_strjoin(component, "/");
+	free(component);
+	return (result);
+}
+
+int	get_paths(void)
+{
+	const char	*path;
+	const char	*end;
+	size_t		i;
+
+	free_paths();
+	path = get_env_value("PATH");
+	g_var.paths = ft_calloc(path_count(path) + 1, sizeof(char *));
+	if (!g_var.paths)
+		return (1);
+	i = 0;
+	while (path)
 	{
-		if (ft_strcmp(env_lst->key, "PATH") == 0)
-			path = env_lst->value;
-		env_lst = env_lst->next;
+		end = ft_strchr(path, ':');
+		if (!end)
+			end = path + ft_strlen(path);
+		g_var.paths[i] = path_component(path, end - path);
+		if (!g_var.paths[i++])
+		{
+			free_paths();
+			return (1);
+		}
+		if (!*end)
+			break ;
+		path = end + 1;
 	}
-	g_var.paths = ft_split(path, ':');
-	append_slash_to_paths(g_var.paths);
+	return (0);
 }

@@ -57,3 +57,6 @@ compile_commands.json
 
 # binary file
 minishell
+
+# Regression test binary
+/tests/test_env

@@ -17,7 +17,7 @@ void print_env_lst(void)
 	t_env *trv;
 
 	trv = g_var.env_lst;
-	while (!trv->is_sentinel)
+	while (trv && !trv->is_sentinel)
 	{
 		printf("%s=%s\n", trv->key, trv->value);
 		trv = trv->next;

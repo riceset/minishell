@@ -11,27 +11,28 @@
 /* ************************************************************************** */
 
 #include "libft.h"
+#include <stdint.h>
 
-char	*ft_strjoin(char *s1, char *s2)
+char	*ft_strjoin(const char *s1, const char *s2)
 {
 	char	*joined;
-	size_t	joined_size;
+	size_t	left;
+	size_t	right;
 
-	if (s1 == NULL && s2 == NULL)
+	if (!s1 && !s2)
 		return (NULL);
-	if (s1 == NULL)
+	if (!s1)
 		return (ft_strdup(s2));
-	if (s2 == NULL)
+	if (!s2)
 		return (ft_strdup(s1));
-	joined_size = ft_strlen(s1) + ft_strlen(s2) + 1;
-	joined = malloc(sizeof(char) * joined_size);
-	if (joined == NULL)
-	{
-		free(s1);
+	left = ft_strlen(s1);
+	right = ft_strlen(s2);
+	if (left == SIZE_MAX || right > SIZE_MAX - left - 1)
 		return (NULL);
-	}
-	ft_strlcpy(joined, s1, ft_strlen(s1) + 1);
-	ft_strlcat(joined, s2, joined_size);
-	free(s1);
+	joined = malloc(left + right + 1);
+	if (!joined)
+		return (NULL);
+	ft_memcpy(joined, s1, left);
+	ft_memcpy(joined + left, s2, right + 1);
 	return (joined);
 }

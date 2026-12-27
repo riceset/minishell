@@ -12,20 +12,34 @@
 
 #include "minishell.h"
 
-void	recreate_envp(void)
+void	free_envp(void)
 {
-	t_env	*trav;
-	int		i;
+	ft_matrixfree(g_var.envp);
+	g_var.envp = NULL;
+}
 
-	g_var.envp = ft_calloc(env_cdll_lstsize(g_var.env_lst), sizeof(char *));
+int	recreate_envp(void)
+{
+	char	**envp;
+	t_env	*trav;
+	size_t	i;
+
+	envp = ft_calloc(env_cdll_lstsize(g_var.env_lst) + 1, sizeof(char *));
+	if (!envp)
+		return (1);
 	i = 0;
 	trav = g_var.env_lst;
-	while (!trav->is_sentinel)
+	while (trav && !trav->is_sentinel)
 	{
-		g_var.envp[i] = join_three(trav->key, "=", trav->value);
+		envp[i] = join_three(trav->key, "=", trav->value);
+		if (!envp[i++])
+		{
+			ft_matrixfree(envp);
+			return (1);
+		}
 		trav = trav->next;
-		i++;
 	}
-	g_var.envp[i] = NULL;
-	free_env_lst();
+	free_envp();
+	g_var.envp = envp;
+	return (0);
 }

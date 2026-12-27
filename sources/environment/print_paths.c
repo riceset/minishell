@@ -17,6 +17,6 @@ void print_paths(void)
 	int i;
 
 	i = -1;
-	while (g_var.paths[++i])
+	while (g_var.paths && g_var.paths[++i])
 		printf("%s\n", g_var.paths[i]);
 }

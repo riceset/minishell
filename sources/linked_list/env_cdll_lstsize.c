@@ -19,7 +19,7 @@ size_t env_cdll_lstsize(t_env *head)
 
 	size = 0;
 	trav = head;
-	while (!trav->is_sentinel)
+	while (trav && !trav->is_sentinel)
 	{
 		size++;
 		trav = trav->next;

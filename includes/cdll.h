@@ -29,7 +29,7 @@ struct					s_env
 
 typedef struct s_env	t_env;
 
-t_env					*env_cdll_lstnew(char *key, char *value);
+t_env					*env_cdll_lstnew(const char *key, const char *value);
 void					env_cdll_lstadd_first(t_env **head, t_env *new);
 void					env_cdll_lstadd_front(t_env **head, t_env *new);
 void					env_cdll_lstadd_back(t_env **head, t_env *new);

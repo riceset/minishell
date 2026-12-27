@@ -1,94 +1,90 @@
 <h1 align="center">minishell</h1>
 
-<p align="center"><b><i>An early Unix shell implementation in C, built for the 42 curriculum.</i></b></p>
+<p align="center"><b><i>A small Unix command interpreter in C, built as a 42 learning project.</i></b></p>
 
-> [!NOTE]
-> This repository is an incomplete historical implementation, not a Bash-compatible production shell. The interactive loop in `sources/main.c` is commented out. The environment preparation routine also has a lifetime bug: it stores pointers from a split string, then frees the split array and its strings.
+## Interactive session
 
-## What it explores
+![Captured minishell interactive session](docs/assets/minishell-session.png)
 
-- Reading and maintaining environment variables in a circular doubly linked list.
-- Parsing the executable search paths from the process environment.
-- Using GNU Readline to capture commands and maintain command history.
-- Creating and freeing the associated data structures.
+*Actual pseudoterminal session on Apple Silicon macOS, rendered as a PNG. The process was started with an isolated example environment.*
 
 ## Build
 
-The Makefile links against the bundled `libft` and Readline. Install a C compiler, Make, and the appropriate Readline development library for your platform.
+Requires a C compiler, Make and GNU Readline. On macOS:
+
+```sh
+brew install readline
+```
+
+On Debian or Ubuntu, install `build-essential` and `libreadline-dev`.
 
 ```sh
 git clone https://github.com/riceset/minishell.git
 cd minishell
 make
+./minishell
 ```
 
-### macOS build note
+The Makefile builds the bundled libft and locates Homebrew Readline automatically on macOS.
 
-With Homebrew Readline installed, the historical Makefile can be built by supplying the include and library paths and pre-including `stdio.h`:
+## What works
 
-```sh
-make -C libraries/libft
-make CFLAGS="-Wall -Wextra -Werror -include stdio.h -I includes -I libraries/libft/includes -I $(brew --prefix readline)/include" \
-  LIBS_PATH="-L./libraries/libft -L$(brew --prefix readline)/lib"
-```
+- Interactive prompt and Readline history, with non-interactive input and clean EOF handling.
+- Simple external commands through PATH or an explicit executable path.
+- Single and double quotes, escaped characters and empty quoted arguments.
+- Basic `cd`, `env` and `exit` builtins and child exit status propagation.
+- Environment variables stored in an owned circular doubly linked list.
 
-## Demonstration: environment and PATH
+This remains a **partial shell implementation**, not a Bash-compatible or complete 42 submission. Pipelines, redirects, expansions, export/unset, compound commands and full interactive signal handling are not implemented. Unsupported operators are rejected rather than silently interpreted.
 
-The following standalone harness exercises the repository's actual circular-list and PATH functions with sample values. It constructs the list directly to avoid the lifetime bug in `prepare_env_lst`; it is not an interactive shell transcript.
+## Corrections
+
+| Original problem | Correction |
+| --- | --- |
+| Environment nodes pointed into freed temporary strings | Nodes duplicate and own their keys and values; cleanup frees each allocation exactly once. |
+| Splitting on every equals sign lost parts of values | Split at the first equals sign, preserving empty values and remaining equals signs. |
+| PATH assumed to exist and contain non-empty components | Handle missing PATH, preserve empty components as the current directory and rebuild safely. |
+| Environment arrays were not safely recreated | Allocate a null-terminated `envp` snapshot without consuming the list; release old snapshots only after success. |
+| Bundled `ft_strjoin` unexpectedly freed its first argument | Make concatenation non-owning, with the caller responsible for its input strings. |
+| Interactive loop was commented out; Readline failed to build on macOS | Restore the command loop, EOF cleanup and minimal command execution; include stdio before Readline and locate its headers/library. |
+
+### Regression example
+
+From [tests/test_env.c](tests/test_env.c), this verifies that the parsed environment owns its strings and retains embedded equals signs:
 
 ```c
-#include <stdio.h>
-#include "minishell.h"
+char path[] = "PATH=/usr/bin::/bin:";
+char value[] = "TOKEN=a=b";
+char empty[] = "EMPTY=";
+char *sample[] = {path, value, empty, NULL};
 
-t_var g_var;
-
-int main(void)
-{
-    g_var.env_lst = env_cdll_lstinit();
-    env_cdll_lstadd_back(&g_var.env_lst,
-        env_cdll_lstnew("PATH", "/usr/bin:/bin"));
-    env_cdll_lstadd_back(&g_var.env_lst,
-        env_cdll_lstnew("DEMO", "hello"));
-    print_env_lst();
-    puts("Search directories:");
-    get_paths();
-    print_paths();
-    free_paths();
-    free_env_lst();
-    return 0;
-}
+assert(prepare_env_lst(sample) == 0);
+path[5] = 'X';
+value[6] = 'X';
+assert(strcmp(get_env_value("TOKEN"), "a=b") == 0);
+assert(strcmp(get_env_value("EMPTY"), "") == 0);
 ```
 
-Save as `demo.c`, build the bundled libft, then compile (run with macOS Homebrew Readline headers installed):
+## Tests
 
 ```sh
-make -C libraries/libft
-cc -include stdio.h -Wall -Wextra -Werror -I includes \
-  -I libraries/libft/includes -I "$(brew --prefix readline)/include" demo.c \
-  sources/environment/get_paths.c sources/environment/print_paths.c \
-  sources/environment/print_env_lst.c sources/environment/free_paths.c \
-  sources/environment/free_env_lst.c sources/linked_list/*.c \
-  libraries/libft/libft.a -o demo
-./demo
+make test
 ```
 
-Actual output:
+![Actual environment, parser and shell regression output](docs/assets/minishell-tests.png)
 
-```text
-PATH=/usr/bin:/bin
-DEMO=hello
-Search directories:
-/usr/bin/
-/bin/
-```
+*Actual regression output; the two invalid-input diagnostics come from intentional negative tests.*
+
+Six environment/parser cases and three shell scenario groups passed on Apple Silicon macOS, including an AddressSanitizer and UndefinedBehaviorSanitizer build (leak detection disabled for that run). A separate pseudoterminal session verified the interactive prompt, quoted input, environment output, directory changes and exit.
 
 ## Source layout
 
 | Path | Role |
 | --- | --- |
-| `sources/environment/` | Environment and PATH preparation |
-| `sources/linked_list/` | Environment list operations |
+| `sources/environment/` | Environment and PATH management |
+| `sources/linked_list/` | Circular doubly linked list |
+| `sources/commands/` | Argument parser and command execution |
 | `sources/line_handling/` | Readline integration |
-| `includes/` | Types and declarations |
+| `tests/` | Regression tests |
 
 Built with a teammate as a learning exercise at 42. See the [contributors](https://github.com/riceset/minishell/graphs/contributors).
